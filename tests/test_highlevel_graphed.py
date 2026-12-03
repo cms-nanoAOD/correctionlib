@@ -142,10 +142,14 @@ def test_graphed_subclass_from_another_package(cset):
     assert session.materialize(out).to_list() == [[30.0, 60.0], [], [90.0]]
 
 
-def test_graphed_named_package_is_not_graphed():
-    lookalike = type("Lookalike", (), {"__module__": "graphed_tools.x"})
-    assert not _isgraphed(lookalike())
+def test_only_graphed_arrays_route_to_graphed(cset, events):
+    session, _, deferred = events
+    assert _isgraphed(deferred.pt)
     assert _isgraphed(SubclassedArray.__new__(SubclassedArray))
+    assert _isgraphed(graphed.vary(deferred.pt, "pt", up=deferred.pt * 2))
+    # other graphed objects get correctionlib's own conversion error
+    with pytest.raises(TypeError, match=r"float\(\) argument .* not 'Session'"):
+        cset["offset"].evaluate(session)
 
 
 def test_one_payload_per_correction_set(cset, events, monkeypatch):

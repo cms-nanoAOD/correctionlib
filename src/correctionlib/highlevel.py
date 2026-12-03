@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Iterator, Mapping
 from numbers import Integral
 from typing import TYPE_CHECKING, Any, Callable
@@ -213,15 +214,16 @@ def _wrap_graphed(
         payload,
         correction._name,
         arrays,
-        correction.evaluate,
+        None,  # unused with args=: graphed evaluates the payload itself
         args=template,
         compound=isinstance(correction, CompoundCorrection),
     )
 
 
 def _isgraphed(arg: Any) -> bool:
-    """Return True if arg's class or a base is defined in graphed, without importing it"""
-    return any(c.__module__.partition(".")[0] == "graphed" for c in type(arg).__mro__)
+    """Return True if arg is a deferred graphed array, without importing graphed"""
+    graphed = sys.modules.get("graphed")
+    return graphed is not None and isinstance(arg, (graphed.Array, graphed.Varied))
 
 
 def _isinstance(arg: Any, clsprefix: str) -> bool:
