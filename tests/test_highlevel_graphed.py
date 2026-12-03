@@ -78,7 +78,11 @@ def cset():
 def events():
     session = graphed.Session(graphed_awkward.AwkwardBackend())
     array = awkward.Array({"pt": [[10.0, 20.0], [], [30.0]]})
-    return session, array, graphed_awkward.from_awkward(session, "events", array)
+    return (
+        session,
+        array,
+        graphed_awkward.from_awkward("events", array, session=session),
+    )
 
 
 @pytest.mark.parametrize(
@@ -102,9 +106,9 @@ def test_correction_on_graphed_varied(cset, events):
     session, array, deferred = events
     varied = graphed.vary(deferred.pt, "pt", up=deferred.pt * 1.5)
     out = cset["scale"].evaluate("nominal", varied)
-    assert graphed.labels(out) == graphed.labels(varied)
+    assert graphed.systematics.labels(out) == graphed.systematics.labels(varied)
     for label, pt in (("nominal", array.pt), ("pt_up", array.pt * 1.5)):
-        got = session.materialize(graphed.universe(out, label))
+        got = session.materialize(graphed.systematics.universe(out, label))
         assert got.to_list() == cset["scale"].evaluate("nominal", pt).to_list()
 
 
@@ -132,7 +136,7 @@ class SubclassingBackend(graphed_awkward.AwkwardBackend):
 def test_graphed_subclass_from_another_package(cset):
     array = awkward.Array({"pt": [[10.0, 20.0], [], [30.0]]})
     session = graphed.Session(SubclassingBackend())
-    deferred = graphed_awkward.from_awkward(session, "events", array)
+    deferred = graphed_awkward.from_awkward("events", array, session=session)
     assert type(deferred.pt) is SubclassedArray
     out = cset["scale"].evaluate("up", deferred.pt)
     assert session.materialize(out).to_list() == [[30.0, 60.0], [], [90.0]]
