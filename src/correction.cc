@@ -111,7 +111,7 @@ namespace {
   thread_local std::deque<std::vector<Variable::Type>> TransformScratch::slots_;
   thread_local std::size_t TransformScratch::depth_ = 0;
 
-  std::size_t find_bin_idx(Variable::Type value_variant,
+  std::size_t find_bin_idx(const Variable::Type& value_variant,
                            const detail::EdgesType &bins_,
                            const detail::FlowBehavior &flow,
                            std::size_t variableIdx,
@@ -158,7 +158,15 @@ namespace {
       value = low + norm_value * (high - low);
     }
 
-    auto it = std::upper_bound(std::begin(bins), std::end(bins), value);
+    // branchless binary search
+    auto it = std::begin(bins);
+    auto len = bins.size();
+    while ( len > 1 ) {
+      const auto half = len / 2;
+      it = (value < it[half]) ? it : it + half;
+      len -= half;
+    }
+    if ( len == 1 && !(value < *it) ) ++it;
     if ( it == std::begin(bins) ) { // underflow
       if ( flow == detail::FlowBehavior::value ) {
         return bins.size() - 1; // the default value is stored at the end of the content array, after the last bin
