@@ -39,7 +39,7 @@ def cset():
                                     variables=["pt"],
                                 ),
                             )
-                            for key, factor in (("nominal", 2), ("up", 3))
+                            for key, factor in (("nominal", 2), ("up", 3), ("$up", 4))
                         ],
                     ),
                 ),
@@ -173,3 +173,26 @@ def test_old_graphed_is_refused(cset, events, monkeypatch):
     monkeypatch.setattr(graphed, "__version__", "0.0.8")
     with pytest.raises(RuntimeError, match=r"graphed is version 0\.0\.8"):
         cset["scale"].evaluate("up", deferred.pt)
+
+
+def test_string_starting_with_dollar_reaches_the_correction(cset, events):
+    session, array, deferred = events
+    out = cset["scale"].evaluate("$up", deferred.pt)
+    want = cset["scale"].evaluate("$up", array.pt)
+    assert (
+        session.materialize(out).to_list()
+        == want.to_list()
+        == [[40.0, 80.0], [], [120.0]]
+    )
+
+
+def test_string_starting_with_dollar_needs_graphed_with_the_escape(
+    cset, events, monkeypatch
+):
+    _, _, deferred = events
+    monkeypatch.setattr(graphed, "__version__", "0.0.11")
+    with pytest.raises(
+        RuntimeError, match=r"0\.0\.11 < 0\.0\.12, which cannot pass the string '\$up'"
+    ):
+        cset["scale"].evaluate("$up", deferred.pt)
+    assert _isgraphed(cset["scale"].evaluate("up", deferred.pt))
