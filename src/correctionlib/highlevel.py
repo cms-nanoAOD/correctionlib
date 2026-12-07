@@ -85,7 +85,7 @@ def _call_as_numpy(
         ]
         bargs = numpy.broadcast_arrays(*vargs)
         oshape = bargs[0].shape
-        fargs = (arg.flatten() for arg in bargs)
+        fargs = (arg.ravel() for arg in bargs)
 
         repacked_args = [None] * len(arg_indices)
         array_args_len = len(array_args)
@@ -266,7 +266,7 @@ def _evaluate(
     assert vargs, "should have caught all-scalar case above"
     bargs = numpy.broadcast_arrays(*vargs)
     oshape = bargs[0].shape
-    fargs = (arg.flatten() for arg in bargs)
+    fargs = (arg.ravel() for arg in bargs)
     out = corr._base.evalv(
         *(
             next(fargs) if not isinstance(arg, (str, int, float)) else arg
