@@ -68,6 +68,10 @@ def test_core_vectorized():
         corr.evalv(0.3, 1, 1, 1)
     with pytest.raises(ValueError):
         corr.evalv(0.3, 1, numpy.full(10, "asdf"))
+    with pytest.raises(RuntimeError, match="Input c has wrong type"):
+        corr.evalv(numpy.full(10, 0.3), 1, 1)
+    with pytest.raises(RuntimeError, match="Input c has wrong type"):
+        corr.evalv(numpy.full(0, 0.3), 1, 1)
 
     a = numpy.linspace(-3, 3, 100)
     b = numpy.arange(100) % 3
