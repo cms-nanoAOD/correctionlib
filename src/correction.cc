@@ -200,7 +200,7 @@ namespace {
       value = low + norm_value * (high - low);
     }
 
-    // branchless binary search
+    // branchless binary search, equivalent to std::upper_bound
     auto it = std::begin(bins);
     auto len = bins.size();
     while ( len > 1 ) {
