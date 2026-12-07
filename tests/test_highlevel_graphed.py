@@ -170,8 +170,8 @@ def test_one_payload_per_correction_set(cset, events, monkeypatch):
 
 def test_old_graphed_is_refused(cset, events, monkeypatch):
     _, _, deferred = events
-    monkeypatch.setattr(graphed, "__version__", "0.0.8")
-    with pytest.raises(RuntimeError, match=r"graphed is version 0\.0\.8"):
+    monkeypatch.setattr(graphed, "__version__", "0.0.11")
+    with pytest.raises(RuntimeError, match=r"graphed is version 0\.0\.11"):
         cset["scale"].evaluate("up", deferred.pt)
 
 
@@ -184,15 +184,3 @@ def test_string_starting_with_dollar_reaches_the_correction(cset, events):
         == want.to_list()
         == [[40.0, 80.0], [], [120.0]]
     )
-
-
-def test_string_starting_with_dollar_needs_graphed_with_the_escape(
-    cset, events, monkeypatch
-):
-    _, _, deferred = events
-    monkeypatch.setattr(graphed, "__version__", "0.0.11")
-    with pytest.raises(
-        RuntimeError, match=r"0\.0\.11 < 0\.0\.12, which cannot pass the string '\$up'"
-    ):
-        cset["scale"].evaluate("$up", deferred.pt)
-    assert _isgraphed(cset["scale"].evaluate("up", deferred.pt))

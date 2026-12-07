@@ -19,9 +19,7 @@ if TYPE_CHECKING:
 
 _min_version_ak = version.parse("2.0.0")
 _min_version_dak = version.parse("2024.1.1")
-_min_version_graphed = version.parse("0.0.9")
-# graphed reads "$$x" in a call template as the string "$x" from this version on
-_min_version_graphed_escape = version.parse("0.0.12")
+_min_version_graphed = version.parse("0.0.12")
 
 
 def open_auto(filename: str) -> str:
@@ -211,12 +209,7 @@ def _wrap_graphed(
             template.append(f"${len(arrays)}")
             arrays.append(arg)
         elif isinstance(arg, str) and arg.startswith("$"):
-            if version.parse(graphed.__version__) < _min_version_graphed_escape:
-                raise RuntimeError(
-                    f"imported graphed is version {graphed.__version__} < "
-                    f"{_min_version_graphed_escape}, which cannot pass the string {arg!r} "
-                    "to a correction. Please upgrade graphed."
-                )
+            # "$$x" in a graphed call template is the string "$x"
             template.append("$" + arg)
         else:
             template.append(arg)
