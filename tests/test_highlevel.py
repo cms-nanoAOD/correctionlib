@@ -52,6 +52,17 @@ def test_highlevel(cset):
     assert sf2.evaluate(1.0, 1.0) == 1.234
 
 
+def test_pickle_correctionset(cset):
+    cset2 = pickle.loads(pickle.dumps(cset))
+    assert cset2._data == cset._data
+    assert cset2["test corr"].evaluate(1.0, 1.0) == 1.234
+
+    # state pickled by older correctionlib versions
+    cset3 = correctionlib.CorrectionSet.__new__(correctionlib.CorrectionSet)
+    cset3.__setstate__({"_data": cset._data})
+    assert cset3["test corr"].evaluate(1.0, 1.0) == 1.234
+
+
 def test_highlevel_flatawkward(cset):
     sf = cset["test corr"]
     numpy.testing.assert_array_equal(

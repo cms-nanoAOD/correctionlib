@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import zlib
 from collections.abc import Iterator, Mapping
 from numbers import Integral
 from typing import TYPE_CHECKING, Any, Callable
@@ -358,10 +359,13 @@ class CorrectionSet(Mapping[str, Correction]):
         return cls(data)
 
     def __getstate__(self) -> dict[str, Any]:
-        return {"_data": self._data}
+        return {"_compressed_data": zlib.compress(self._data.encode(), 1)}
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        self._data = state["_data"]
+        if "_compressed_data" in state:
+            self._data = zlib.decompress(state["_compressed_data"]).decode()
+        else:
+            self._data = state["_data"]
         self._base = correctionlib._core.CorrectionSet.from_string(self._data)
 
     def _ipython_key_completions_(self) -> list[str]:
