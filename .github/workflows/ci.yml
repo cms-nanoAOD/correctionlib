@@ -39,7 +39,7 @@ jobs:
         exclude:
           - python-version: "3.9"
             runs-on: windows-11-arm
-          # setup-python has no 3.9 for Ubuntu 26.04, which ubuntu-latest now is
+          # actions/setup-python has no python 3.9 builds for ubuntu 26.04
           - python-version: "3.9"
             runs-on: ubuntu-latest
         include:
