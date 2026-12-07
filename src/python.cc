@@ -65,6 +65,10 @@ namespace {
         inputs.push_back(py::cast<Variable::Type>(args[i]));
       }
     }
+    // array elements keep the type of their placeholder, so the inputs are checked once
+    for (size_t i=0; i < inputs.size(); ++i) {
+      c.inputs()[i].validate(inputs[i]);
+    }
     auto output = py::array_t<double>((vargs.size() > 0) ? vargs.front().second.size : 1);
     py::buffer_info outbuffer = output.request();
     double * outptr = static_cast<double*>(outbuffer.ptr);
@@ -79,7 +83,7 @@ namespace {
             inputs[varg.first] = static_cast<double*>(varg.second.ptr)[i];
           }
         }
-        outptr[i] = c.evaluate(inputs);
+        outptr[i] = c.evaluate_unchecked(inputs);
       }
     }
     return output;

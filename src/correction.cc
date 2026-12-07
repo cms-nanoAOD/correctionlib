@@ -671,6 +671,10 @@ double Correction::evaluate(const std::vector<Variable::Type>& values) const {
   for (size_t i=0; i < inputs_.size(); ++i) {
     inputs_[i].validate(values[i]);
   }
+  return evaluate_unchecked(values);
+}
+
+double Correction::evaluate_unchecked(const std::vector<Variable::Type>& values) const {
   return std::visit(node_evaluate{values}, data_);
 }
 
@@ -728,11 +732,6 @@ size_t CompoundCorrection::input_index(const std::string_view name) const {
 }
 
 double CompoundCorrection::evaluate(const std::vector<Variable::Type>& values) const {
-  // Per-thread scratch storage. This call site is not re-entrant so we
-  // can use a simpler implementation than for TransformScratch
-  static thread_local std::vector<Variable::Type> ivalues;
-  static thread_local std::vector<Variable::Type> cvalues;
-
   if ( values.size() != inputs_.size() ) {
     throw std::invalid_argument("Incorrect number of inputs (got " + std::to_string(values.size())
           + ", expected " + std::to_string(inputs_.size()) + ")");
@@ -740,6 +739,15 @@ double CompoundCorrection::evaluate(const std::vector<Variable::Type>& values) c
   for (size_t i=0; i < inputs_.size(); ++i) {
     inputs_[i].validate(values[i]);
   }
+  return evaluate_unchecked(values);
+}
+
+double CompoundCorrection::evaluate_unchecked(const std::vector<Variable::Type>& values) const {
+  // Per-thread scratch storage. This call site is not re-entrant so we
+  // can use a simpler implementation than for TransformScratch
+  static thread_local std::vector<Variable::Type> ivalues;
+  static thread_local std::vector<Variable::Type> cvalues;
+
   ivalues = values;
   cvalues.reserve(values.size());
 

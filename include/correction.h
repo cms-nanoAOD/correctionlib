@@ -275,6 +275,8 @@ class Correction {
     Formula::Ref formula_ref(size_t idx) const { return formula_refs_.at(idx); };
     const Variable& output() const { return output_; };
     double evaluate(const std::vector<Variable::Type>& values) const;
+    // evaluate without checking the number and types of values against inputs()
+    double evaluate_unchecked(const std::vector<Variable::Type>& values) const;
 
   private:
     std::string name_;
@@ -300,6 +302,8 @@ class CompoundCorrection {
     size_t input_index(const std::string_view name) const;
     const Variable& output() const { return output_; };
     double evaluate(const std::vector<Variable::Type>& values) const;
+    // evaluate without checking the number and types of values against inputs()
+    double evaluate_unchecked(const std::vector<Variable::Type>& values) const;
 
   private:
     enum class UpdateOp {Add, Multiply, Divide, Last};
