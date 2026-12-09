@@ -232,6 +232,23 @@ FormulaAst FormulaAst::parse(
   throw std::runtime_error("Unrecognized formula parser type");
 }
 
+namespace {
+  // Leaves are most of the nodes of a typical formula: evaluating them here instead of
+  // through FormulaAst::evaluate saves a function call per leaf
+  double evaluate_child(const FormulaAst& child, const std::vector<Variable::Type>& values, const std::vector<double>& params) {
+    switch (child.nodetype()) {
+      case FormulaAst::NodeType::Literal:
+        return std::get<double>(child.data());
+      case FormulaAst::NodeType::Variable:
+        return std::get<double>(values[std::get<size_t>(child.data())]);
+      case FormulaAst::NodeType::Parameter:
+        return params[std::get<size_t>(child.data())];
+      default:
+        return child.evaluate(values, params);
+    }
+  }
+}
+
 double FormulaAst::evaluate(const std::vector<Variable::Type>& values, const std::vector<double>& params) const {
   switch (nodetype_) {
     case NodeType::Literal:
@@ -241,7 +258,7 @@ double FormulaAst::evaluate(const std::vector<Variable::Type>& values, const std
     case NodeType::Parameter:
       return params[std::get<size_t>(data_)];
     case NodeType::Unary: {
-      const auto arg = children_[0].evaluate(values, params);
+      const auto arg = evaluate_child(children_[0], values, params);
       switch (std::get<UnaryOp>(data_)) {
         case UnaryOp::Negative: return -arg;
         case UnaryOp::Log: return std::log(arg);
@@ -266,8 +283,8 @@ double FormulaAst::evaluate(const std::vector<Variable::Type>& values, const std
       };
     }
     case NodeType::Binary: {
-      const auto left = children_[0].evaluate(values, params);
-      const auto right = children_[1].evaluate(values, params);
+      const auto left = evaluate_child(children_[0], values, params);
+      const auto right = evaluate_child(children_[1], values, params);
       switch (std::get<BinaryOp>(data_)) {
         case BinaryOp::LogicalOr: return ((left != 0.0) || (right != 0.0)) ? 1. : 0.;
         case BinaryOp::LogicalAnd: return ((left != 0.0) && (right != 0.0)) ? 1. : 0.;
