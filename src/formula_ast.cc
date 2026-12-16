@@ -25,6 +25,11 @@ namespace {
         parser_.enable_packrat_parsing();
       };
       AstPtr parse(const std::string_view expression) {
+        if ( last_ast_ && expression == last_expression_ ) {
+          return last_ast_;
+        }
+        last_ast_.reset();
+        last_expression_ = expression;
         AstPtr peg_ast;
         size_t pos = 0;
         std::string msg;
@@ -32,7 +37,7 @@ namespace {
           pos = col;
           msg = themsg;
         };
-        if ( ! parser_.parse(expression, peg_ast) ) {
+        if ( ! parser_.parse(last_expression_, peg_ast) ) {
           throw std::runtime_error(
             "Failed to parse Formula expression at position " + std::to_string(pos) + ":\n"
             + std::string(expression) + "\n"
@@ -40,12 +45,15 @@ namespace {
             + msg
           );
         }
-        peg_ast = parser_.optimize_ast(peg_ast);
-        return peg_ast;
+        last_ast_ = parser_.optimize_ast(peg_ast);
+        return last_ast_;
       };
 
     private:
       peg::parser parser_;
+      // the tokens of last_ast_ point into last_expression_
+      std::string last_expression_;
+      AstPtr last_ast_;
   };
 
   PEGParser tformula_parser(R"(
