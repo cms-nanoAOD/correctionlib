@@ -115,7 +115,7 @@ class FormulaAst {
         );
 
     FormulaAst(NodeType nodetype, NodeData data, Children children) :
-      nodetype_(nodetype), data_(data), children_(children) {};
+      nodetype_(nodetype), data_(data), children_(std::move(children)) {};
     const NodeType &nodetype() const { return nodetype_; }
     const NodeData &data() const { return data_; }
     const Children& children() const { return children_; }

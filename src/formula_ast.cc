@@ -133,11 +133,9 @@ namespace {
       FormulaAst::UnaryOp op;
       if      ( opname == "-" ) { op = FormulaAst::UnaryOp::Negative; }
       else { throw std::runtime_error("Unrecognized unary operation: " + std::string(opname)); }
-      return {
-        FormulaAst::NodeType::Unary,
-        op,
-        {translate_tformula_ast(ast->nodes[1], context)}
-      };
+      FormulaAst::Children children;
+      children.push_back(translate_tformula_ast(ast->nodes[1], context));
+      return {FormulaAst::NodeType::Unary, op, std::move(children)};
     }
     else if (ast->name == "CALLU" ) {
       if ( ast->nodes.size() != 2 ) { throw std::runtime_error("CALLU without 2 nodes?"); }
@@ -165,11 +163,9 @@ namespace {
       else {
         throw std::runtime_error("unrecognized unary function: " + std::string(name));
       }
-      return {
-        FormulaAst::NodeType::Unary,
-        op,
-        {translate_tformula_ast(ast->nodes[1], context)}
-      };
+      FormulaAst::Children children;
+      children.push_back(translate_tformula_ast(ast->nodes[1], context));
+      return {FormulaAst::NodeType::Unary, op, std::move(children)};
     }
     else if (ast->name == "CALLB" ) {
       if ( ast->nodes.size() != 3 ) { throw std::runtime_error("CALLB without 3 nodes?"); }
@@ -183,11 +179,11 @@ namespace {
       else {
         throw std::runtime_error("unrecognized binary function: " + std::string(name));
       }
-      return {
-        FormulaAst::NodeType::Binary,
-        op,
-        {translate_tformula_ast(ast->nodes[1], context), translate_tformula_ast(ast->nodes[2], context)}
-      };
+      FormulaAst::Children children;
+      children.reserve(2);
+      children.push_back(translate_tformula_ast(ast->nodes[1], context));
+      children.push_back(translate_tformula_ast(ast->nodes[2], context));
+      return {FormulaAst::NodeType::Binary, op, std::move(children)};
     }
     else if (ast->name == "EXPRESSION" ) {
       if ( ast->nodes.size() != 3 ) { throw std::runtime_error("EXPRESSION without 3 nodes?"); }
@@ -207,11 +203,11 @@ namespace {
       else if ( opname == "*"  ) { op = FormulaAst::BinaryOp::Times; }
       else if ( opname == "^"  ) { op = FormulaAst::BinaryOp::Pow; }
       else { throw std::runtime_error("Unrecognized binary operation: " + std::string(opname)); }
-      return {
-        FormulaAst::NodeType::Binary,
-        op,
-        {translate_tformula_ast(ast->nodes[0], context), translate_tformula_ast(ast->nodes[2], context)}
-      };
+      FormulaAst::Children children;
+      children.reserve(2);
+      children.push_back(translate_tformula_ast(ast->nodes[0], context));
+      children.push_back(translate_tformula_ast(ast->nodes[2], context));
+      return {FormulaAst::NodeType::Binary, op, std::move(children)};
     }
     throw std::runtime_error("Unrecognized AST node");
   }
