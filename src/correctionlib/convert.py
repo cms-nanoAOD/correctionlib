@@ -54,7 +54,12 @@ def from_histogram(
 
     Interface as defined in
     https://github.com/scikit-hep/uhi/blob/v0.1.1/src/uhi/typing/plottable.py
+
+    Explicit axis_names override the histogram's axis names. Unnamed axes
+    otherwise use their position (axis0, axis1, ...).
     """
+    if axis_names is not None and len(axis_names) != len(hist.axes):
+        raise ValueError("The number of axis names must match the number of axes")
 
     def read_axis(axis: PlottableAxis, pos: int) -> Variable:
         axtype = "real"
@@ -64,8 +69,10 @@ def from_histogram(
             axtype = "string"
         elif isinstance(axis[0], int):
             axtype = "int"
-        axname = getattr(
-            axis, "name", f"axis{pos}" if axis_names is None else axis_names[pos]
+        axname = (
+            axis_names[pos]
+            if axis_names is not None
+            else getattr(axis, "name", None) or f"axis{pos}"
         )
         return Variable.model_validate(
             {
@@ -76,6 +83,8 @@ def from_histogram(
         )
 
     variables = [read_axis(ax, i) for i, ax in enumerate(hist.axes)]
+    if len({var.name for var in variables}) != len(variables):
+        raise ValueError("Histogram axis names must be unique")
     # Here we could try to optimize the ordering
 
     def edges(axis: PlottableAxis) -> list[float]:
@@ -165,9 +174,9 @@ def from_histogram(
     return Correction.model_validate(
         {
             "version": 0,
-            "name": getattr(hist, "name", "unknown"),
+            "name": getattr(hist, "name", None) or "unknown",
             "inputs": variables,
-            "output": {"name": getattr(hist, "label", "out"), "type": "real"},
+            "output": {"name": getattr(hist, "label", None) or "out", "type": "real"},
             "data": build_data(hist.values(), hist.axes, variables),
         }
     )

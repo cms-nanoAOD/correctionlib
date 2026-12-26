@@ -54,6 +54,7 @@ convert = [
 
 [dependency-groups]
 test = [
+  "hist",
   "pandas",
   "uproot >=4.0.4",
   "requests",
