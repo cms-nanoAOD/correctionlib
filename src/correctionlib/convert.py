@@ -52,6 +52,8 @@ def from_histogram(
 ) -> Correction:
     """Read any object with PlottableHistogram interface protocol
 
+    Real-valued bins must be contiguous because adjacent bins share an edge.
+
     Interface as defined in
     https://github.com/scikit-hep/uhi/blob/v0.1.1/src/uhi/typing/plottable.py
     """
@@ -86,9 +88,14 @@ def from_histogram(
                     "cannot auto-convert string or integer category axes (yet)"
                 )
             b = cast(tuple[float, float], b)
-            out.append(b[0])
-            if i == len(axis) - 1:
-                out.append(b[1])
+            if i == 0:
+                out.append(b[0])
+            elif out[-1] != b[0]:
+                raise ValueError(
+                    f"Histogram bins must be contiguous: bin {i - 1} ends at "
+                    f"{out[-1]}, but bin {i} starts at {b[0]}"
+                )
+            out.append(b[1])
         return out
 
     def flatten_to(values: ndarray[Any, Any], depth: int) -> Iterable[Any]:
