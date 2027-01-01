@@ -48,7 +48,7 @@ jobs:
 
       - name: Comment benchmark summary on PR
         if: steps.benchmark-artifact.outputs.found == 'true'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: cvmfs-benchmark
           number: ${{ github.event.workflow_run.pull_requests[0].number }}
